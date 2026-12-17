@@ -109,6 +109,18 @@ a {
   border-radius: initial;
 }
 
+.v-application .v-field__input {
+  padding-top: var(--v-field-input-padding-top);
+  padding-bottom: var(--v-field-input-padding-bottom);
+  padding-inline: var(--v-field-padding-start) var(--v-field-padding-end);
+}
+
+.v-application .v-textarea .v-field__input {
+  min-height: 7.5rem;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 .auth-sheet {
   max-width: 28rem;
   margin: 4.5rem auto 4rem;

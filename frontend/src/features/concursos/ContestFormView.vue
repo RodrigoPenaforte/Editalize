@@ -11,8 +11,12 @@ const contestId = computed(() => typeof route.params.id === 'string' ? route.par
 const editing = computed(() => contestId.value.length > 0)
 const loading = ref(false)
 const saving = ref(false)
+const yearChecked = ref(false)
 const message = ref('')
 const errors = ref<Record<string, string[]>>({})
+
+const minimumYear = 1980
+const maximumYear = new Date().getFullYear() + 5
 
 const form = reactive({
   name: '',
@@ -28,6 +32,27 @@ const form = reactive({
 
 function fieldError(key: string): string {
   return errors.value[key]?.[0] ?? ''
+}
+
+function onYear(value: string) {
+  form.year = value.replace(/\D/g, '').slice(0, 4)
+}
+
+function yearProblem(): string {
+  if (form.year.length === 0) {
+    return fieldError('year')
+  }
+
+  if (form.year.length < 4) {
+    return yearChecked.value ? 'Informe o ano com 4 dígitos.' : ''
+  }
+
+  const year = Number(form.year)
+  if (year < minimumYear || year > maximumYear) {
+    return `O ano precisa estar entre ${minimumYear} e ${maximumYear}.`
+  }
+
+  return fieldError('year')
 }
 
 function payload(): ContestInput {
@@ -71,9 +96,16 @@ async function load() {
 }
 
 async function save() {
-  saving.value = true
   message.value = ''
   errors.value = {}
+  yearChecked.value = true
+  const yearMessage = yearProblem()
+  if (yearMessage) {
+    errors.value = { year: [yearMessage] }
+    return
+  }
+
+  saving.value = true
   try {
     if (editing.value) {
       await updateContest(contestId.value, payload())
@@ -121,7 +153,17 @@ onMounted(load)
           <v-combobox v-model="form.region" :items="regions" label="Estado ou região"  :error-messages="fieldError('region')" />
         </v-col>
         <v-col cols="12" md="4">
-          <v-text-field v-model="form.year" label="Ano" type="number"  :error-messages="fieldError('year')" />
+          <v-text-field
+            :model-value="form.year"
+            label="Ano"
+            inputmode="numeric"
+            maxlength="4"
+            :hint="`Opcional. De ${minimumYear} a ${maximumYear}.`"
+            persistent-hint
+            :error-messages="yearProblem()"
+            @update:model-value="onYear"
+            @blur="yearChecked = true"
+          />
         </v-col>
         <v-col cols="12" md="4">
           <v-text-field v-model="form.examDate" label="Data prevista da prova" type="date"  hint="Opcional" persistent-hint :error-messages="fieldError('examDate')" />
@@ -130,7 +172,18 @@ onMounted(load)
           <v-select v-model="form.situation" :items="situations" label="Situação"  :error-messages="fieldError('situation')" />
         </v-col>
       </v-row>
-      <v-textarea v-model="form.notes" label="Descrição ou observações"  rows="4" :error-messages="fieldError('notes')" class="mt-2" />
+      <v-textarea
+        v-model="form.notes"
+        label="Descrição ou observações"
+        rows="4"
+        auto-grow
+        counter="2000"
+        maxlength="2000"
+        hint="Opcional. Até 2000 caracteres."
+        persistent-hint
+        :error-messages="fieldError('notes')"
+        class="mt-4"
+      />
       <div class="d-flex ga-2">
         <v-btn color="primary" type="submit" :loading="saving">Salvar</v-btn>
         <v-btn variant="text" to="/app/concursos">Cancelar</v-btn>
