@@ -1,0 +1,9 @@
+Assunto: Confirme seu e-mail no Editalize
+
+Olá {{name}},
+
+Confirme seu e-mail no Editalize abrindo este endereço:
+
+{{link}}
+
+Se não foi você, ignore esta mensagem.

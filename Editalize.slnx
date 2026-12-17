@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Editalize.Api/Editalize.Api.csproj" />
+    <Project Path="src/Editalize.Shared.Kernel/Editalize.Shared.Kernel.csproj" />
+    <Project Path="src/Editalize.Worker/Editalize.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Audit/">
+    <Project Path="src/Modules/Audit/Editalize.Modules.Audit.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Concursos/">
+    <Project Path="src/Modules/Concursos/Editalize.Modules.Concursos.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Documents/">
+    <Project Path="src/Modules/Documents/Editalize.Modules.Documents.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Flashcards/">
+    <Project Path="src/Modules/Flashcards/Editalize.Modules.Flashcards.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Editalize.Modules.Identity.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Subscription/">
+    <Project Path="src/Modules/Subscription/Editalize.Modules.Subscription.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Editalize.Api.Tests/Editalize.Api.Tests.csproj" />
+    <Project Path="tests/Editalize.Architecture.Tests/Editalize.Architecture.Tests.csproj" />
+    <Project Path="tests/Editalize.Modules.Tests/Editalize.Modules.Tests.csproj" />
+  </Folder>
+</Solution>

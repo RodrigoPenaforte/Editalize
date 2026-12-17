@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>841090ff-160b-48b0-ade0-57fcaf1bfe74</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Editalize.Shared.Kernel\Editalize.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\Modules\Identity\Editalize.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Modules\Concursos\Editalize.Modules.Concursos.csproj" />
+    <ProjectReference Include="..\Modules\Documents\Editalize.Modules.Documents.csproj" />
+    <ProjectReference Include="..\Modules\Flashcards\Editalize.Modules.Flashcards.csproj" />
+    <ProjectReference Include="..\Modules\Subscription\Editalize.Modules.Subscription.csproj" />
+    <ProjectReference Include="..\Modules\Audit\Editalize.Modules.Audit.csproj" />
+  </ItemGroup>
+
+</Project>

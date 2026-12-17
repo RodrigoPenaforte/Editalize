@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-Editalize.Worker-b639f0a2-3643-465e-92a8-a75d19630ede</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Editalize.Shared.Kernel\Editalize.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\Modules\Identity\Editalize.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Modules\Concursos\Editalize.Modules.Concursos.csproj" />
+    <ProjectReference Include="..\Modules\Documents\Editalize.Modules.Documents.csproj" />
+    <ProjectReference Include="..\Modules\Flashcards\Editalize.Modules.Flashcards.csproj" />
+    <ProjectReference Include="..\Modules\Subscription\Editalize.Modules.Subscription.csproj" />
+    <ProjectReference Include="..\Modules\Audit\Editalize.Modules.Audit.csproj" />
+  </ItemGroup>
+</Project>

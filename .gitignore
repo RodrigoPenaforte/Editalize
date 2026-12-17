@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+
+# Node
+node_modules/
+dist/
+*.local
+
+# Sistema
+Thumbs.db
+Desktop.ini
