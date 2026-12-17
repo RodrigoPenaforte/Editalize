@@ -32,7 +32,7 @@ O Vue guarda a sessão no Pinia e a recarrega com `GET /api/auth/me`. Senha e to
 
 ## SQL Server
 
-O Identity persiste no schema `identity`: usuários, papéis, logins externos, tokens e a tabela `UserSessions`, com o hash SHA-256 da sessão em `binary(32)`. As migrations são `InitialIdentity` e `AccountStatus`. Plano e auditoria têm migrations próprias, descritas em [administracao.md](administracao.md).
+O Identity persiste no schema `identity`: usuários, papéis, logins externos, tokens e a tabela `UserSessions`, com o hash SHA-256 da sessão em `binary(32)`. As migrations são `InitialIdentity`, `AccountStatus` e `UniqueNormalizedEmail`. Plano e auditoria têm migrations próprias, descritas em [administracao.md](administracao.md).
 
 Na raiz do repositório, com o SDK e a ferramenta local:
 
@@ -63,6 +63,29 @@ dotnet user-secrets set "Email:FromAddress" "remetente-verificado-na-brevo" --pr
 A confirmação de e-mail e a redefinição de senha usam os textos em `Infrastructure/Email/Templates`. Se o Mailpit ou a Brevo recusarem o envio, a API responde que não foi possível enviar e não diz que a mensagem saiu. O log guarda o assunto, o tipo da falha e, na Brevo, o status HTTP. Não guarda o link, o token nem a chave.
 
 Os testes usam o provedor `Capture`, que grava o arquivo numa pasta temporária. Eles não falam com o Mailpit nem com a Brevo.
+
+## E-mail único e provedores descartáveis
+
+O cadastro corta espaços nas pontas e o Identity grava o e-mail normalizado em maiúsculas. `RequireUniqueEmail` continua ligado. O índice `EmailIndex`, em `identity.AspNetUsers`, é único sobre `NormalizedEmail` enquanto o valor não for nulo. Duas contas não ficam com o mesmo endereço, nem quando os cadastros chegam juntos, nem quando a única diferença é maiúscula ou minúscula. Um alias com `+` é outro endereço: `pessoa+editalize@gmail.com` não é tratado como `pessoa@gmail.com`.
+
+Conta ativa, pendente de confirmação ou suspensa continua dona do endereço. Um segundo cadastro não cria outra linha e a API responde que o e-mail já está cadastrado. Se o aviso por e-mail ao dono da conta falhar, a resposta na tela continua a mesma. O reenvio da confirmação está em `POST /api/auth/resend-confirmation`, com o limite já existente por e-mail. A resposta do reenvio é a mesma se a conta não existir.
+
+A exclusão definitiva ainda não existe. Quando existir, ela não apaga a linha para liberar o e-mail. Ela anonimiza gravando `Email` e `NormalizedEmail` nulos e trocando o `UserName`. O `UserManager` não aceita esse esvaziamento enquanto `RequireUniqueEmail` estiver ligado, então a anonimização grava as colunas direto. O filtro do índice solta o endereço e a linha permanece.
+
+A lista de provedores temporários fica em `src/Modules/Identity/Infrastructure/Email/disposable-domains.txt`, um domínio por linha. Comentário começa com `#`. Para incluir um provedor, acrescente o domínio e publique de novo. Um subdomínio herda o domínio listado. Não coloque Gmail, Outlook, iCloud, Yahoo, Proton, UOL nem serviço de alias.
+
+Dá para somar domínios sem editar o arquivo embutido:
+
+```powershell
+dotnet user-secrets set "Email:DisposableDomainsFile" "C:\dados\editalize\dominios-descartaveis.txt" --project src/Editalize.Api
+dotnet user-secrets set "Email:AdditionalDisposableDomains:0" "outro.exemplo" --project src/Editalize.Api
+```
+
+A API lê o arquivo extra na subida. Se o caminho estiver errado, a lista embutida continua valendo. Reinicie a API depois de mudar o arquivo ou a configuração.
+
+`Email:AllowTestAddresses` só vale fora de produção. Em desenvolvimento ele fica `true` para `@editalize.test`, `.test`, `.example`, `.invalid`, `.localhost`, `example.com`, `example.org`, `example.net` e `localhost` receberem mensagem no Mailpit. Em produção o código ignora essa chave, mesmo que alguém a grave como `true`. Provedor descartável é recusado em todos os ambientes. A mensagem diz para usar um e-mail permanente e não cita a lista.
+
+Em produção a sessão não nasce enquanto o e-mail não for confirmado. Desenvolvimento e o host de teste ainda abrem a sessão, para o Mailpit e os testes de confirmação continuarem utilizáveis. O login recusado em produção usa a mesma frase de um login inválido.
 
 ## Google
 

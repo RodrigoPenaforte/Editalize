@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Infrastructure\Email\Templates\*.txt" />
+    <EmbeddedResource Include="Infrastructure\Email\disposable-domains.txt" />
   </ItemGroup>
 
   <ItemGroup>

@@ -25,17 +25,15 @@ async function submit() {
 </script>
 
 <template>
-  <main class="auth">
+  <main class="auth-sheet">
+    <p class="kicker">Conta</p>
     <h1>Recuperar senha</h1>
-    <form @submit.prevent="submit">
-      <label>
-        E-mail
-        <input v-model="email" type="email" autocomplete="username" required />
-      </label>
-      <p v-if="error" class="form-error">{{ error }}</p>
-      <p v-if="message">{{ message }}</p>
-      <button type="submit" :disabled="pending">Enviar instruções</button>
-    </form>
-    <p><RouterLink to="/entrar">Voltar</RouterLink></p>
+    <v-form @submit.prevent="submit">
+      <v-text-field v-model="email" label="E-mail" type="email" autocomplete="username" />
+      <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
+      <v-alert v-if="message" type="success" class="mb-4">{{ message }}</v-alert>
+      <v-btn color="primary" type="submit" :loading="pending" block>Enviar instruções</v-btn>
+    </v-form>
+    <p class="mt-6 mb-0"><RouterLink to="/entrar">Voltar</RouterLink></p>
   </main>
 </template>

@@ -7,6 +7,7 @@ using Editalize.Modules.Identity.Infrastructure.Sessions;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -16,7 +17,8 @@ namespace Editalize.Modules.Identity.Infrastructure.Auth;
 
 public sealed class AuthService : IAuthService, IMfaService
 {
-    public const string AcceptedMessage = "Se os dados estiverem corretos, enviamos as próximas instruções para o e-mail informado.";
+    public const string AcceptedMessage = "Se os dados estiverem corretos, enviamos um link para confirmar o e-mail.";
+    public const string AlreadyRegisteredMessage = "Este e-mail já está cadastrado. Entre ou recupere a senha.";
     public const string DeliveryFailedMessage = "Não foi possível enviar o e-mail. Tente novamente.";
     public const string InvalidLoginMessage = "Não foi possível entrar. Verifique os dados ou tente mais tarde.";
     public const string InvalidTokenMessage = "Não foi possível concluir a operação. Solicite um novo e-mail.";
@@ -30,6 +32,7 @@ public sealed class AuthService : IAuthService, IMfaService
     private readonly ISecurityAudit _audit;
     private readonly IHttpContextAccessor _http;
     private readonly IEmailSender _email;
+    private readonly EmailAddressRules _emailRules;
     private readonly EmailAttemptLimiter _recoveryLimiter;
     private readonly IValidator<RegisterRequest> _registerValidator;
     private readonly IValidator<LoginRequest> _loginValidator;
@@ -50,6 +53,7 @@ public sealed class AuthService : IAuthService, IMfaService
         ISecurityAudit audit,
         IHttpContextAccessor http,
         IEmailSender email,
+        EmailAddressRules emailRules,
         EmailAttemptLimiter recoveryLimiter,
         IValidator<RegisterRequest> registerValidator,
         IValidator<LoginRequest> loginValidator,
@@ -68,6 +72,7 @@ public sealed class AuthService : IAuthService, IMfaService
         _audit = audit;
         _http = http;
         _email = email;
+        _emailRules = emailRules;
         _recoveryLimiter = recoveryLimiter;
         _registerValidator = registerValidator;
         _loginValidator = loginValidator;
@@ -81,6 +86,7 @@ public sealed class AuthService : IAuthService, IMfaService
 
     public async Task<AuthOutcome> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
+        request = request with { Email = request.Email?.Trim() ?? "" };
         var validation = await ValidateAsync(_registerValidator, request, cancellationToken);
         if (validation is not null)
         {
@@ -88,20 +94,16 @@ public sealed class AuthService : IAuthService, IMfaService
         }
 
         var email = request.Email.Trim();
+        var rejected = RejectEmail(email);
+        if (rejected is not null)
+        {
+            return rejected;
+        }
+
         var existing = await _users.FindByEmailAsync(email);
         if (existing is not null)
         {
-            var notice = await SendOrFailAsync(new EmailMessage(
-                existing.Email!,
-                "Tentativa de cadastro no Editalize",
-                "Recebemos um pedido de cadastro para este e-mail. Se a conta é sua, entre ou recupere a senha. Se não foi você, ignore esta mensagem."), cancellationToken);
-            if (notice is not null)
-            {
-                return notice;
-            }
-
-            _logger.LogInformation("Cadastro recusado porque o e-mail já existe. Usuário {UserId}.", existing.Id);
-            return new AuthOutcome(AuthStatus.Accepted);
+            return await DuplicateRegistrationAsync(email, cancellationToken);
         }
 
         await EnsureStudentRoleAsync();
@@ -116,10 +118,26 @@ public sealed class AuthService : IAuthService, IMfaService
         };
 
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
-        var created = await _users.CreateAsync(user, request.Password);
+        IdentityResult created;
+        try
+        {
+            created = await _users.CreateAsync(user, request.Password);
+        }
+        catch (DbUpdateException)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogInformation("Cadastro concorrente recusado para o mesmo e-mail.");
+            return await DuplicateRegistrationAsync(email, cancellationToken);
+        }
+
         if (!created.Succeeded)
         {
             await transaction.RollbackAsync(cancellationToken);
+            if (created.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
+            {
+                return await DuplicateRegistrationAsync(email, cancellationToken);
+            }
+
             return new AuthOutcome(AuthStatus.ValidationFailed, Errors: IdentityErrors(created));
         }
 
@@ -138,6 +156,7 @@ public sealed class AuthService : IAuthService, IMfaService
 
     public async Task<AuthOutcome> LoginAsync(LoginRequest request, ClientContext client, CancellationToken cancellationToken)
     {
+        request = request with { Email = request.Email?.Trim() ?? "" };
         var validation = await ValidateAsync(_loginValidator, request, cancellationToken);
         if (validation is not null)
         {
@@ -206,6 +225,7 @@ public sealed class AuthService : IAuthService, IMfaService
 
     public async Task<AuthOutcome> ResendConfirmationAsync(EmailRequest request, CancellationToken cancellationToken)
     {
+        request = request with { Email = request.Email?.Trim() ?? "" };
         var validation = await ValidateAsync(_emailValidator, request, cancellationToken);
         if (validation is not null)
         {
@@ -229,6 +249,7 @@ public sealed class AuthService : IAuthService, IMfaService
 
     public async Task<AuthOutcome> ForgotPasswordAsync(EmailRequest request, CancellationToken cancellationToken)
     {
+        request = request with { Email = request.Email?.Trim() ?? "" };
         var validation = await ValidateAsync(_emailValidator, request, cancellationToken);
         if (validation is not null)
         {
@@ -346,6 +367,12 @@ public sealed class AuthService : IAuthService, IMfaService
             case ExternalAccountDecision.CreateStudent:
                 if (string.IsNullOrWhiteSpace(data.Email))
                 {
+                    return new ExternalLoginResult(ExternalAccountDecision.RejectEmailMatch, null);
+                }
+
+                if (RejectEmail(data.Email.Trim()) is not null)
+                {
+                    _logger.LogInformation("Login externo recusado pela política de e-mail.");
                     return new ExternalLoginResult(ExternalAccountDecision.RejectEmailMatch, null);
                 }
 
@@ -499,7 +526,7 @@ public sealed class AuthService : IAuthService, IMfaService
 
     private async Task<AuthOutcome> FinishSignInAsync(EditalizeUser user, ClientContext client, CancellationToken cancellationToken)
     {
-        if (user.SuspendedAt is not null)
+        if (user.SuspendedAt is not null || (_emailRules.RequireConfirmedEmail && !user.EmailConfirmed))
         {
             _logger.LogInformation("Login recusado. Usuário {UserId}.", user.Id);
             return new AuthOutcome(AuthStatus.Invalid);
@@ -596,6 +623,56 @@ public sealed class AuthService : IAuthService, IMfaService
         }
     }
 
+    private AuthOutcome? RejectEmail(string email)
+    {
+        var rejection = _emailRules.Rejection(email);
+        if (rejection is null)
+        {
+            return null;
+        }
+
+        _logger.LogInformation("Cadastro recusado pela política de e-mail.");
+        return new AuthOutcome(AuthStatus.ValidationFailed, Errors: new Dictionary<string, string[]>
+        {
+            ["Email"] = [rejection]
+        });
+    }
+
+    private async Task<AuthOutcome> DuplicateRegistrationAsync(string email, CancellationToken cancellationToken)
+    {
+        var existing = await _users.FindByEmailAsync(email);
+        if (existing is not null)
+        {
+            await NotifyExistingOwnerAsync(existing, cancellationToken);
+        }
+
+        return new AuthOutcome(AuthStatus.ValidationFailed, Errors: new Dictionary<string, string[]>
+        {
+            ["Email"] = [AlreadyRegisteredMessage]
+        });
+    }
+
+    private async Task NotifyExistingOwnerAsync(EditalizeUser existing, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(existing.Email))
+        {
+            return;
+        }
+
+        var text = existing.EmailConfirmed
+            ? "Recebemos um pedido de cadastro para este e-mail. Se a conta é sua, entre ou recupere a senha. Se não foi você, ignore esta mensagem."
+            : "Recebemos um pedido de cadastro para este e-mail. Se a conta é sua e a confirmação ainda está pendente, reenvie o e-mail de confirmação. Se não foi você, ignore esta mensagem.";
+        try
+        {
+            await _email.SendAsync(new EmailMessage(existing.Email, "Tentativa de cadastro no Editalize", text), cancellationToken);
+            _logger.LogInformation("Cadastro recusado porque o e-mail já existe. Usuário {UserId}.", existing.Id);
+        }
+        catch (EmailDeliveryException)
+        {
+            _logger.LogWarning("Cadastro recusado porque o e-mail já existe. O aviso não foi enviado. Usuário {UserId}.", existing.Id);
+        }
+    }
+
     private async Task EnsureStudentRoleAsync()
     {
         if (!await _roles.RoleExistsAsync(Roles.Student))
@@ -638,10 +715,25 @@ public sealed class AuthService : IAuthService, IMfaService
             .ToDictionary(group => group.Key, group => group.Select(error => error.ErrorMessage).Distinct().ToArray());
     }
 
+    private static string DescribeIdentityError(IdentityError error)
+    {
+        return error.Code switch
+        {
+            "PasswordTooShort" => "A senha precisa ter pelo menos 8 caracteres.",
+            "PasswordRequiresDigit" => "A senha precisa ter um número.",
+            "PasswordRequiresLower" => "A senha precisa ter uma letra minúscula.",
+            "PasswordRequiresUpper" => "A senha precisa ter uma letra maiúscula.",
+            "PasswordRequiresNonAlphanumeric" => "A senha precisa ter um caractere especial.",
+            "PasswordRequiresUniqueChars" => "A senha precisa variar mais os caracteres.",
+            "DuplicateEmail" or "DuplicateUserName" => AlreadyRegisteredMessage,
+            _ => "Não foi possível usar esses dados."
+        };
+    }
+
     private static Dictionary<string, string[]> IdentityErrors(IdentityResult result)
     {
         return result.Errors
             .GroupBy(error => error.Code.Contains("Password", StringComparison.Ordinal) ? "Password" : "Email")
-            .ToDictionary(group => group.Key, group => group.Select(error => "Não foi possível usar esses dados.").Distinct().ToArray());
+            .ToDictionary(group => group.Key, group => group.Select(DescribeIdentityError).Distinct().ToArray());
     }
 }

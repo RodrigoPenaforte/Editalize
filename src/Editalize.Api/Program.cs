@@ -2,8 +2,10 @@ using System.Threading.RateLimiting;
 using Editalize.Api.Accounts;
 using Editalize.Api.Admin;
 using Editalize.Api.Auth;
+using Editalize.Api.Concursos;
 using Editalize.Api.Errors;
 using Editalize.Api.Health;
+using Editalize.Modules.Concursos.Application;
 using Editalize.Modules.Identity.Application;
 using Editalize.Modules.Identity.Domain;
 using Editalize.Modules.Audit.Infrastructure;
@@ -37,6 +39,7 @@ try
     builder.Services.AddFlashcardsModule(builder.Configuration);
     builder.Services.AddSubscriptionModule(builder.Configuration);
     builder.Services.AddAuditModule(builder.Configuration);
+    builder.Services.AddScoped<IContestQuota, ContestQuotaGate>();
     builder.Services.AddScoped<INewAccountStep, FreePlanAccountStep>();
     builder.Services.AddScoped<ISecurityAudit, SecurityAuditAdapter>();
     builder.Services.AddScoped<AdminUserService>();
@@ -91,6 +94,7 @@ try
         options.AddPolicy("login", http => FixedWindow(http, loginPerMinute, TimeSpan.FromMinutes(1)));
         options.AddPolicy("register", http => FixedWindow(http, registerPerHour, TimeSpan.FromHours(1)));
         options.AddPolicy("recovery", http => FixedWindow(http, recoveryPerHour, TimeSpan.FromHours(1)));
+        options.AddPolicy("catalog", http => FixedWindow(http, 60, TimeSpan.FromMinutes(1)));
     });
 
     if (builder.Environment.IsDevelopment())
@@ -104,6 +108,12 @@ try
     {
         await using var scope = app.Services.CreateAsyncScope();
         Environment.ExitCode = await OwnerBootstrap.RunAsync(scope.ServiceProvider, CancellationToken.None);
+        return;
+    }
+
+    if (args.Contains("catalog-import"))
+    {
+        Environment.ExitCode = await CatalogEndpoints.ImportAsync(app.Services, CancellationToken.None);
         return;
     }
 
@@ -134,6 +144,8 @@ try
 
     app.MapAuthEndpoints();
     app.MapAdminEndpoints();
+    app.MapContestEndpoints();
+    app.MapCatalogEndpoints();
 
     app.Run();
 }

@@ -22,6 +22,12 @@ public sealed class IdentityDbContext : IdentityDbContext<EditalizeUser, Identit
         builder.Entity<EditalizeUser>(user =>
         {
             user.Property(item => item.DisplayName).HasMaxLength(100).IsRequired();
+            // Uma exclusão futura libera o endereço ao gravar NormalizedEmail nulo e trocar o UserName.
+            // A linha permanece. O filtro é o que permite reutilizar o e-mail.
+            user.HasIndex(item => item.NormalizedEmail)
+                .IsUnique()
+                .HasDatabaseName("EmailIndex")
+                .HasFilter("[NormalizedEmail] IS NOT NULL");
         });
 
         builder.Entity<UserSession>(session =>

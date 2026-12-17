@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
 import { useRouter } from 'vue-router'
 import { ApiError } from '../../shared/api/client'
+import PasswordField from '../../shared/PasswordField.vue'
 import { confirmMfaSetup, disableMfa, fetchMfaSetup, regenerateRecoveryCodes } from '../auth/api'
 import { useSessionStore } from '../../app/session'
 
@@ -88,20 +89,20 @@ async function submit() {
       <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
       <template v-if="enabled && recoveryCodes.length === 0">
         <v-form class="mb-6" @submit.prevent="regenerate">
-          <v-text-field v-model="currentCode" label="Código atual" variant="outlined" />
+          <v-text-field v-model="currentCode" label="Código atual"  />
           <v-btn type="submit" color="primary" :loading="pending">Gerar novos códigos de recuperação</v-btn>
         </v-form>
         <v-form @submit.prevent="disable">
-          <v-text-field v-model="password" label="Senha" type="password" variant="outlined" />
-          <v-text-field v-model="disableCode" label="Código do aplicativo" variant="outlined" />
+          <PasswordField v-model="password" label="Senha" autocomplete="current-password" />
+          <v-text-field v-model="disableCode" label="Código do aplicativo"  />
           <v-btn type="submit" color="error" :loading="pending">Desativar MFA</v-btn>
         </v-form>
       </template>
       <template v-else-if="recoveryCodes.length === 0">
         <v-img v-if="qr" :src="qr" alt="QR Code do autenticador" max-width="220" class="mb-4" />
-        <v-text-field :model-value="key" label="Chave manual" readonly variant="outlined" />
+        <v-text-field :model-value="key" label="Chave manual" readonly  />
         <v-form @submit.prevent="submit">
-          <v-text-field v-model="code" label="Código do aplicativo" variant="outlined" required />
+          <v-text-field v-model="code" label="Código do aplicativo"  required />
           <v-btn type="submit" color="primary" :loading="pending">Ativar</v-btn>
         </v-form>
       </template>

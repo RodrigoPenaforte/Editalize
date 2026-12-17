@@ -37,6 +37,9 @@ namespace Editalize.Modules.Subscription.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<int?>("ContestLimit")
+                        .HasColumnType("int");
+
                     b.Property<int?>("EditalProcessingLimit")
                         .HasColumnType("int");
 
@@ -57,6 +60,61 @@ namespace Editalize.Modules.Subscription.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Plans", "subscription");
+                });
+
+            modelBuilder.Entity("Editalize.Modules.Subscription.Domain.UsageBalance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Consumed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Resource")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Resource")
+                        .IsUnique();
+
+                    b.ToTable("UsageBalances", "subscription");
+                });
+
+            modelBuilder.Entity("Editalize.Modules.Subscription.Domain.UsageEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Resource")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Resource", "OccurredAt");
+
+                    b.ToTable("UsageEntries", "subscription");
                 });
 
             modelBuilder.Entity("Editalize.Modules.Subscription.Domain.UserPlan", b =>

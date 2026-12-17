@@ -15,4 +15,6 @@ public sealed class Plan
     public int? ExamProcessingLimit { get; set; }
 
     public int? AiUsageLimit { get; set; }
+
+    public int? ContestLimit { get; set; }
 }

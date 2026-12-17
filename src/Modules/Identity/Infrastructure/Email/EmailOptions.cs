@@ -12,6 +12,12 @@ public sealed class EmailOptions
 
     public string CapturePath { get; set; } = "";
 
+    public bool AllowTestAddresses { get; set; }
+
+    public string DisposableDomainsFile { get; set; } = "";
+
+    public string[] AdditionalDisposableDomains { get; set; } = [];
+
     public MailpitOptions Mailpit { get; set; } = new();
 
     public BrevoOptions Brevo { get; set; } = new();

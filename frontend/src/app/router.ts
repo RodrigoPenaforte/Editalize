@@ -10,13 +10,17 @@ import ResetPasswordView from '../features/auth/ResetPasswordView.vue'
 import ConfirmEmailView from '../features/auth/ConfirmEmailView.vue'
 import PlanosView from '../features/planos/PlanosView.vue'
 import PainelView from '../features/painel/PainelView.vue'
-import ConcursosView from '../features/concursos/ConcursosView.vue'
+import ContestListView from '../features/concursos/ContestListView.vue'
+import ContestFormView from '../features/concursos/ContestFormView.vue'
+import ContestDetailView from '../features/concursos/ContestDetailView.vue'
 import FlashcardsView from '../features/flashcards/FlashcardsView.vue'
+import CatalogView from '../features/catalogo/CatalogView.vue'
 import DashboardView from '../features/admin/DashboardView.vue'
 import UsersView from '../features/admin/UsersView.vue'
 import UserDetailView from '../features/admin/UserDetailView.vue'
 import MfaSetupView from '../features/admin/MfaSetupView.vue'
 import MfaLoginView from '../features/auth/MfaLoginView.vue'
+import NotFoundView from '../features/not-found/NotFoundView.vue'
 import { useSessionStore } from './session'
 
 const router = createRouter({
@@ -42,7 +46,11 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         { path: '', name: 'painel', component: PainelView },
-        { path: 'concursos', name: 'concursos', component: ConcursosView },
+        { path: 'concursos', name: 'concursos', component: ContestListView },
+        { path: 'concursos/novo', name: 'concurso-novo', component: ContestFormView },
+        { path: 'concursos/:id', name: 'concurso', component: ContestDetailView },
+        { path: 'concursos/:id/editar', name: 'concurso-editar', component: ContestFormView },
+        { path: 'encontrar', name: 'encontrar', component: CatalogView },
         { path: 'flashcards', name: 'flashcards', component: FlashcardsView },
       ],
     },
@@ -57,6 +65,7 @@ const router = createRouter({
         { path: 'seguranca', name: 'admin-mfa', component: MfaSetupView },
       ],
     },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
   ],
 })
 

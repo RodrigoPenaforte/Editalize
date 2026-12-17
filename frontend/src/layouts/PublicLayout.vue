@@ -12,18 +12,23 @@ async function logout() {
 </script>
 
 <template>
-  <div class="layout">
-    <header>
-      <strong>Editalize</strong>
-      <nav>
-        <RouterLink to="/">Início</RouterLink>
-        <RouterLink to="/planos">Planos</RouterLink>
-        <RouterLink v-if="!session.isAuthenticated" to="/entrar">Entrar</RouterLink>
-        <RouterLink v-if="!session.isAuthenticated" to="/cadastrar">Cadastrar</RouterLink>
-        <RouterLink v-if="session.isAuthenticated" to="/app">Estudante</RouterLink>
-        <button v-if="session.isAuthenticated" type="button" @click="logout">Sair</button>
-      </nav>
-    </header>
-    <RouterView />
-  </div>
+  <v-app>
+    <v-app-bar flat height="72" border>
+      <v-container class="d-flex align-center px-4">
+        <RouterLink to="/" class="mark">Editalize</RouterLink>
+        <v-spacer />
+        <template v-if="session.isAuthenticated">
+          <v-btn to="/app" variant="text">Estudos</v-btn>
+          <v-btn variant="text" @click="logout">Sair</v-btn>
+        </template>
+        <template v-else>
+          <v-btn to="/entrar" variant="text">Entrar</v-btn>
+          <v-btn to="/cadastrar" color="primary" variant="flat" class="ml-2">Criar conta</v-btn>
+        </template>
+      </v-container>
+    </v-app-bar>
+    <v-main>
+      <RouterView />
+    </v-main>
+  </v-app>
 </template>

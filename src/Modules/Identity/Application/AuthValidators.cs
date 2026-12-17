@@ -21,7 +21,7 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
             .Matches("[A-Z]").WithMessage("A senha precisa ter uma letra maiúscula.")
             .Matches("[a-z]").WithMessage("A senha precisa ter uma letra minúscula.")
             .Matches("[0-9]").WithMessage("A senha precisa ter um número.")
-            .Matches("[^a-zA-Z0-9]").WithMessage("A senha precisa ter um símbolo.");
+            .Matches("[^a-zA-Z0-9]").WithMessage("A senha precisa ter um caractere especial.");
 
         RuleFor(request => request.PasswordConfirmation)
             .Equal(request => request.Password).WithMessage("A confirmação da senha não confere.");
@@ -68,7 +68,7 @@ public sealed class ResetPasswordRequestValidator : AbstractValidator<ResetPassw
             .Matches("[A-Z]").WithMessage("A senha precisa ter uma letra maiúscula.")
             .Matches("[a-z]").WithMessage("A senha precisa ter uma letra minúscula.")
             .Matches("[0-9]").WithMessage("A senha precisa ter um número.")
-            .Matches("[^a-zA-Z0-9]").WithMessage("A senha precisa ter um símbolo.");
+            .Matches("[^a-zA-Z0-9]").WithMessage("A senha precisa ter um caractere especial.");
         RuleFor(request => request.PasswordConfirmation)
             .Equal(request => request.Password).WithMessage("A confirmação da senha não confere.");
     }

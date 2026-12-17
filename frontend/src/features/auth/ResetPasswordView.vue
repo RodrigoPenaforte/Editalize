@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ApiError } from '../../shared/api/client'
+import PasswordField from '../../shared/PasswordField.vue'
 import { resetPassword } from './api'
 
 const route = useRoute()
@@ -36,20 +37,15 @@ async function submit() {
 </script>
 
 <template>
-  <main class="auth">
+  <main class="auth-sheet">
+    <p class="kicker">Conta</p>
     <h1>Nova senha</h1>
-    <form @submit.prevent="submit">
-      <label>
-        Senha
-        <input v-model="password" type="password" autocomplete="new-password" required />
-      </label>
-      <label>
-        Confirmação da senha
-        <input v-model="passwordConfirmation" type="password" autocomplete="new-password" required />
-      </label>
-      <p v-if="error" class="form-error">{{ error }}</p>
-      <button type="submit" :disabled="pending">Salvar senha</button>
-    </form>
-    <p><RouterLink to="/entrar">Voltar</RouterLink></p>
+    <v-form @submit.prevent="submit">
+      <PasswordField v-model="password" label="Senha" autocomplete="new-password" />
+      <PasswordField v-model="passwordConfirmation" label="Confirmação da senha" autocomplete="new-password" />
+      <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
+      <v-btn color="primary" type="submit" :loading="pending" block>Salvar senha</v-btn>
+    </v-form>
+    <p class="mt-6 mb-0"><RouterLink to="/entrar">Voltar</RouterLink></p>
   </main>
 </template>

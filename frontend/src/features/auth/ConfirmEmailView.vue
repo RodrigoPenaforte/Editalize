@@ -49,18 +49,16 @@ async function resend() {
 </script>
 
 <template>
-  <main class="auth">
+  <main class="auth-sheet">
+    <p class="kicker">Conta</p>
     <h1>Confirmar e-mail</h1>
     <p v-if="pending">Confirmando…</p>
-    <p v-if="message">{{ message }}</p>
-    <p v-if="error" class="form-error">{{ error }}</p>
-    <form @submit.prevent="resend">
-      <label>
-        E-mail para reenvio
-        <input v-model="email" type="email" autocomplete="username" required />
-      </label>
-      <button type="submit" :disabled="pending">Reenviar confirmação</button>
-    </form>
-    <p><RouterLink to="/entrar">Entrar</RouterLink></p>
+    <v-alert v-if="message" type="success" class="mb-4">{{ message }}</v-alert>
+    <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
+    <v-form @submit.prevent="resend">
+      <v-text-field v-model="email" label="E-mail para reenvio" type="email" autocomplete="username" />
+      <v-btn color="primary" type="submit" :loading="pending" block>Reenviar confirmação</v-btn>
+    </v-form>
+    <p class="mt-6 mb-0"><RouterLink to="/entrar">Entrar</RouterLink></p>
   </main>
 </template>

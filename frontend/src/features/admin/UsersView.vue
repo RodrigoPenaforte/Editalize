@@ -42,7 +42,6 @@ onMounted(load)
         <v-text-field
           v-model="search"
           label="Pesquisar por nome ou e-mail"
-          variant="outlined"
           hide-details
           @keyup.enter="searchNow"
         />

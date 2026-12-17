@@ -77,9 +77,9 @@ CSRF fica em duas camadas. `SameSite=Lax` barra o POST disparado por outro site.
 
 Cadastro, login, confirmação de e-mail e recuperação de senha seguem o Identity. A senha vira hash com o `PasswordHasher` atual, nunca texto e nunca log. O corpo do cadastro não tem papel, plano, `EmailConfirmed` nem `UserId`. Se vierem, são ignorados.
 
-Login e recuperação de senha respondem a mesma mensagem e levam o mesmo tempo, exista a conta ou não. No cadastro, a API também responde de forma genérica; o e-mail é que diz se a pessoa deve confirmar a conta nova ou entrar na que já existe.
+Login e recuperação de senha respondem a mesma mensagem e levam o mesmo tempo, exista a conta ou não. No cadastro, um e-mail que já tem conta recebe a resposta de que não pode ser cadastrado de novo. A senha do cadastro aceita números e símbolos e exige os dois, além de maiúscula, minúscula e 8 caracteres. A confirmação precisa repetir a mesma senha.
 
-Confirmação de e-mail e redefinição de senha usam token de uso único e vida curta. O link de desenvolvimento pode ir para o log. Em publicação, o log não recebe token, senha nem cookie. Sem e-mail confirmado, a pessoa só pede outro e-mail. As rotas de estudo exigem a política de e-mail confirmado.
+Confirmação de e-mail e redefinição de senha usam token de uso único e vida curta. O link de desenvolvimento pode ir para o log. Em publicação, o log não recebe token, senha nem cookie. Em produção, a sessão não é criada enquanto o e-mail não for confirmado. Em desenvolvimento e nos testes, a sessão ainda entra para o Mailpit e a confirmação continuarem exercitáveis. O reenvio não revela se a conta existe. Provedor de e-mail temporário é recusado no cadastro, no servidor, e a chave que libera endereço de teste não funciona em produção.
 
 O Google é um login externo do Identity, iniciado em `/api/auth/google`. O segredo do cliente OAuth fica no servidor. E-mail do Google só vincula conta já existente se esse e-mail estiver confirmado. Conta nova por Google entra como Student, com e-mail confirmado apenas quando o Google afirma que verificou. Nunca entra como Owner.
 

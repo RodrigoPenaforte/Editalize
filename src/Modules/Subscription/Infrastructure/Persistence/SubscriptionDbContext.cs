@@ -14,6 +14,10 @@ public sealed class SubscriptionDbContext : DbContext
 
     public DbSet<UserPlan> UserPlans => Set<UserPlan>();
 
+    public DbSet<UsageBalance> UsageBalances => Set<UsageBalance>();
+
+    public DbSet<UsageEntry> UsageEntries => Set<UsageEntry>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(SubscriptionModule.Schema);
@@ -32,6 +36,20 @@ public sealed class SubscriptionDbContext : DbContext
             subscription.HasKey(item => item.Id);
             subscription.Property(item => item.Status).HasMaxLength(20).IsRequired();
             subscription.HasIndex(item => item.UserId).IsUnique();
+        });
+
+        modelBuilder.Entity<UsageBalance>(balance =>
+        {
+            balance.HasKey(item => item.Id);
+            balance.Property(item => item.Resource).HasMaxLength(40).IsRequired();
+            balance.HasIndex(item => new { item.UserId, item.Resource }).IsUnique();
+        });
+
+        modelBuilder.Entity<UsageEntry>(entry =>
+        {
+            entry.HasKey(item => item.Id);
+            entry.Property(item => item.Resource).HasMaxLength(40).IsRequired();
+            entry.HasIndex(item => new { item.UserId, item.Resource, item.OccurredAt });
         });
     }
 }

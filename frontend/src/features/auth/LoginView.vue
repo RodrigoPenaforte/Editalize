@@ -2,7 +2,9 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ApiError } from '../../shared/api/client'
+import PasswordField from '../../shared/PasswordField.vue'
 import { loginAccount } from './api'
+import { emailProblems, fieldErrors } from './rules'
 import { useSessionStore } from '../../app/session'
 
 const route = useRoute()
@@ -11,6 +13,8 @@ const session = useSessionStore()
 const email = ref('')
 const password = ref('')
 const error = ref('')
+const emailErrors = ref<string[]>([])
+const passwordErrors = ref<string[]>([])
 const pending = ref(false)
 
 const googleErrors: Record<string, string> = {
@@ -34,11 +38,21 @@ function safeReturn(): string {
   return '/app'
 }
 
+function validate(): boolean {
+  emailErrors.value = emailProblems(email.value)
+  passwordErrors.value = password.value ? [] : ['Informe a senha.']
+  return emailErrors.value.length + passwordErrors.value.length === 0
+}
+
 async function submit() {
   error.value = ''
+  if (!validate()) {
+    return
+  }
+
   pending.value = true
   try {
-    const result = await loginAccount(email.value, password.value)
+    const result = await loginAccount(email.value.trim(), password.value)
     if ('mfaRequired' in result) {
       await router.push({ name: 'mfa-login' })
       return
@@ -53,7 +67,14 @@ async function submit() {
 
     await router.push(session.isOwner ? '/admin' : safeReturn())
   } catch (caught) {
-    error.value = caught instanceof ApiError ? caught.message : 'Não foi possível entrar.'
+    if (!(caught instanceof ApiError)) {
+      error.value = 'Não foi possível entrar.'
+      return
+    }
+
+    emailErrors.value = fieldErrors(caught.errors, 'email')
+    passwordErrors.value = fieldErrors(caught.errors, 'password')
+    error.value = emailErrors.value.length + passwordErrors.value.length === 0 ? caught.message : ''
   } finally {
     pending.value = false
   }
@@ -61,26 +82,21 @@ async function submit() {
 </script>
 
 <template>
-  <main class="auth">
+  <main class="auth-sheet">
+    <p class="kicker">Conta</p>
     <h1>Entrar</h1>
-    <p v-if="notice" class="form-error">{{ notice }}</p>
-    <form @submit.prevent="submit">
-      <label>
-        E-mail
-        <input v-model="email" type="email" autocomplete="username" required />
-      </label>
-      <label>
-        Senha
-        <input v-model="password" type="password" autocomplete="current-password" required />
-      </label>
-      <p v-if="error" class="form-error">{{ error }}</p>
-      <button type="submit" :disabled="pending">Entrar</button>
-    </form>
-    <p><a href="/api/auth/google?returnUrl=/app">Continuar com Google</a></p>
-    <p>
-      <RouterLink to="/cadastrar">Criar conta</RouterLink>
-      ·
+    <p class="lede">A preparação continua de onde você parou.</p>
+    <v-alert v-if="notice" type="warning" class="mb-4">{{ notice }}</v-alert>
+    <v-form novalidate @submit.prevent="submit">
+      <v-text-field v-model="email" label="E-mail" type="email" autocomplete="username" :error-messages="emailErrors" />
+      <PasswordField v-model="password" label="Senha" autocomplete="current-password" :error-messages="passwordErrors" />
+      <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
+      <v-btn color="primary" type="submit" :loading="pending" block>Entrar</v-btn>
+    </v-form>
+    <p class="auth-links">
+      <a href="/api/auth/google?returnUrl=/app">Continuar com Google</a>
       <RouterLink to="/recuperar-senha">Esqueci a senha</RouterLink>
+      <RouterLink to="/cadastrar">Criar conta</RouterLink>
     </p>
   </main>
 </template>

@@ -28,21 +28,16 @@ async function submit() {
 </script>
 
 <template>
-  <main class="auth">
-    <h1>Verificação em duas etapas</h1>
+  <main class="auth-sheet">
+    <p class="kicker">Conta</p>
+    <h1>Verificação</h1>
     <p>Informe o código do aplicativo autenticador.</p>
-    <form @submit.prevent="submit">
-      <label>
-        {{ recovery ? 'Código de recuperação' : 'Código de 6 dígitos' }}
-        <input v-model="code" autocomplete="one-time-code" required />
-      </label>
-      <label class="check">
-        <input v-model="recovery" type="checkbox" />
-        Usar um código de recuperação
-      </label>
-      <p v-if="error" class="form-error">{{ error }}</p>
-      <button type="submit" :disabled="pending">Continuar</button>
-    </form>
-    <p><RouterLink to="/entrar">Voltar</RouterLink></p>
+    <v-form @submit.prevent="submit">
+      <v-text-field v-model="code" :label="recovery ? 'Código de recuperação' : 'Código de 6 dígitos'" autocomplete="one-time-code" />
+      <v-checkbox v-model="recovery" label="Usar um código de recuperação" hide-details class="mb-4" />
+      <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
+      <v-btn color="primary" type="submit" :loading="pending" block>Continuar</v-btn>
+    </v-form>
+    <p class="mt-6 mb-0"><RouterLink to="/entrar">Voltar</RouterLink></p>
   </main>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterView, useRouter } from 'vue-router'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useSessionStore } from '../app/session'
 
@@ -15,16 +15,6 @@ const open = computed({
   },
 })
 
-const later = [
-  ['Planos', 'mdi-card-account-details'],
-  ['Assinaturas', 'mdi-cash'],
-  ['Concursos', 'mdi-file-document'],
-  ['Monitoramento da IA', 'mdi-robot'],
-  ['Estatísticas', 'mdi-chart-line'],
-  ['Consumo', 'mdi-gauge'],
-  ['Auditoria', 'mdi-shield-search'],
-]
-
 async function logout() {
   await session.logout()
   await router.push({ name: 'entrar' })
@@ -33,31 +23,29 @@ async function logout() {
 
 <template>
   <v-app>
-    <v-navigation-drawer v-model="open" :permanent="mdAndUp">
-      <v-list-item title="Editalize" subtitle="Administração" prepend-icon="mdi-shield-account" />
-      <v-divider />
-      <v-list nav>
-        <v-list-item to="/admin" title="Visão geral" prepend-icon="mdi-view-dashboard" />
-        <v-list-item to="/admin/usuarios" title="Usuários" prepend-icon="mdi-account-group" />
-        <v-list-subheader>Próximos módulos</v-list-subheader>
-        <v-list-item
-          v-for="item in later"
-          :key="item[0]"
-          :title="item[0]"
-          :prepend-icon="item[1]"
-          disabled
-        />
+    <v-navigation-drawer v-model="open" :permanent="mdAndUp" width="240">
+      <div class="pa-5">
+        <RouterLink to="/admin" class="mark">Editalize</RouterLink>
+        <p class="kicker mt-3 mb-0">Administração</p>
+      </div>
+      <v-list nav density="comfortable" class="px-3">
+        <v-list-item to="/admin" exact title="Visão geral" />
+        <v-list-item to="/admin/usuarios" title="Usuários" />
+        <v-list-item to="/admin/seguranca" title="Segurança" />
       </v-list>
+      <template #append>
+        <div class="pa-4">
+          <p class="text-caption mb-1">{{ session.user?.email }}</p>
+          <v-btn variant="text" class="px-0" @click="logout">Sair</v-btn>
+        </div>
+      </template>
     </v-navigation-drawer>
-    <v-app-bar flat border>
-      <v-app-bar-nav-icon v-if="!mdAndUp" @click="drawer = !drawer" />
-      <v-app-bar-title>Painel administrativo</v-app-bar-title>
-      <v-spacer />
-      <span class="text-body-2 mr-4 d-none d-sm-inline">{{ session.user?.email }}</span>
-      <v-btn variant="text" @click="logout">Sair</v-btn>
+    <v-app-bar v-if="!mdAndUp" flat border density="compact">
+      <v-app-bar-nav-icon @click="drawer = !drawer" />
+      <span class="mark">Editalize</span>
     </v-app-bar>
     <v-main>
-      <v-container>
+      <v-container class="py-8" style="max-width: 72rem">
         <RouterView />
       </v-container>
     </v-main>

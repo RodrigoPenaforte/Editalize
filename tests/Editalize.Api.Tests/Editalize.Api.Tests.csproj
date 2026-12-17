@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Editalize.Api\Editalize.Api.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Concursos\Editalize.Modules.Concursos.csproj" />
     <ProjectReference Include="..\..\src\Modules\Identity\Editalize.Modules.Identity.csproj" />
     <ProjectReference Include="..\..\src\Modules\Subscription\Editalize.Modules.Subscription.csproj" />
     <ProjectReference Include="..\..\src\Modules\Audit\Editalize.Modules.Audit.csproj" />

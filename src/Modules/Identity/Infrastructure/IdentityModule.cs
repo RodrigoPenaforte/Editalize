@@ -60,6 +60,17 @@ public static class IdentityModule
         services.AddScoped<IValidator<EmailRequest>, EmailRequestValidator>();
         services.AddScoped<IValidator<ConfirmEmailRequest>, ConfirmEmailRequestValidator>();
         services.AddScoped<IValidator<ResetPasswordRequest>, ResetPasswordRequestValidator>();
+        services.AddSingleton<IDisposableDomainList>(provider => DisposableDomainList.Load(
+            provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<EmailOptions>>().Value,
+            provider.GetRequiredService<ILogger<DisposableDomainList>>()));
+        services.AddSingleton(provider =>
+        {
+            var emailOptions = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<EmailOptions>>().Value;
+            return EmailAddressRules.ForEnvironment(
+                environment.IsProduction(),
+                emailOptions.AllowTestAddresses,
+                provider.GetRequiredService<IDisposableDomainList>());
+        });
         services.AddScoped<AuthService>();
         services.AddScoped<IAuthService>(provider => provider.GetRequiredService<AuthService>());
         services.AddScoped<IMfaService>(provider => provider.GetRequiredService<AuthService>());
@@ -70,7 +81,7 @@ public static class IdentityModule
         services.AddIdentity<EditalizeUser, IdentityRole<Guid>>(options =>
             {
                 options.User.RequireUniqueEmail = true;
-                options.SignIn.RequireConfirmedEmail = false;
+                options.SignIn.RequireConfirmedEmail = environment.IsProduction();
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 options.Lockout.AllowedForNewUsers = true;

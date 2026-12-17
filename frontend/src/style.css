@@ -1,7 +1,6 @@
 :root {
-  font-family: "Segoe UI", sans-serif;
-  color: #1c1917;
-  background: #fafaf9;
+  color: #1c241f;
+  background: #e7e1d4;
   line-height: 1.5;
 }
 
@@ -13,81 +12,200 @@ a {
   color: inherit;
 }
 
-button {
-  font: inherit;
-  padding: 0.4rem 0.8rem;
+.v-application {
+  font-family: "Schibsted Grotesk", "Segoe UI", sans-serif;
+  background: #e7e1d4;
+  color: #1c241f;
 }
 
-.layout {
-  min-height: 100vh;
+.v-application .text-h1,
+.v-application .text-h2,
+.v-application .text-h3,
+.v-application .text-h4,
+.v-application .text-h5,
+.v-application h1,
+.v-application h2 {
+  font-family: Newsreader, Georgia, serif;
+  font-weight: 480;
+  letter-spacing: -0.03em;
 }
 
-.layout > header {
+.mark {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  color: #1c3d36;
+}
+
+.kicker {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8d3d2b;
+}
+
+.lede {
+  max-width: 38rem;
+  font-size: 1.15rem;
+  color: #3d463f;
+}
+
+.sheet {
+  background: #f4efe4;
+  border: 1px solid #d5ccba;
+}
+
+.v-application .v-app-bar,
+.v-application .v-navigation-drawer {
+  background: #f4efe4 !important;
+  border-color: #d5ccba !important;
+}
+
+.v-application .v-main {
+  background: #e7e1d4;
+}
+
+.v-application .v-card {
+  border: 1px solid #d5ccba;
+}
+
+.v-application .v-alert {
+  border: 1px solid #d5ccba;
+}
+
+.v-application .v-list-item--active {
+  color: #8d3d2b;
+}
+
+.v-application .v-list-item--active > .v-list-item__overlay {
+  opacity: 0;
+}
+
+.v-application .v-btn {
+  letter-spacing: 0;
+}
+
+.v-app-bar .v-btn--variant-text.v-btn--active {
+  color: #8d3d2b;
+}
+
+.v-app-bar .v-btn--variant-text.v-btn--active .v-btn__overlay {
+  opacity: 0;
+}
+
+.v-application form {
+  display: block;
+}
+
+.v-application input,
+.v-application button,
+.v-application textarea {
+  padding: initial;
+  border: initial;
+  border-radius: initial;
+}
+
+.auth-sheet {
+  max-width: 28rem;
+  margin: 4.5rem auto 4rem;
+  padding: 2.1rem 2rem 1.6rem;
+  background: #f4efe4;
+  border: 1px solid #d5ccba;
+  border-top: 3px solid #8d3d2b;
+}
+
+.auth-sheet h1 {
+  font-size: 2.7rem;
+  line-height: 0.95;
+  margin: 0 0 0.7rem;
+}
+
+.auth-sheet .lede {
+  margin: 0 0 1.5rem;
+  font-size: 1.02rem;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 1.4rem 0 0;
+}
+
+.auth-links a {
+  color: #1c3d36;
+}
+
+.note {
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  background: #f4efe4;
+  border-left: 3px solid #8d3d2b;
+}
+
+.entry {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  align-items: center;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e7e5e4;
+  padding: 1.1rem 0;
+  border-top: 1px solid #d5ccba;
 }
 
-.layout > header nav {
-  display: flex;
-  gap: 1rem;
-}
-
-.layout main {
-  padding: 1.5rem;
-}
-
-.banner {
+.entry h2 {
   margin: 0;
-  padding: 0.75rem 1.5rem;
-  background: #f5f5f4;
+  font-size: 1.7rem;
+  line-height: 1.15;
 }
 
-.admin header {
-  background: #1c1917;
-  color: #fafaf9;
+.entry p {
+  margin: 0.2rem 0 0;
 }
 
-.auth {
-  max-width: 28rem;
-}
-
-form {
+.steps {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #d5ccba;
 }
 
-label {
+.steps span {
+  display: block;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 1.4rem;
+  color: #8d3d2b;
+}
+
+.steps strong {
+  display: block;
+  margin: 0.3rem 0;
+}
+
+.facts {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: 11rem 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
 }
 
-input {
-  font: inherit;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid #d6d3d1;
-  border-radius: 0.25rem;
+.facts dt {
+  color: #5c675f;
 }
 
-.form-error {
-  color: #9f1239;
+.facts dd {
+  margin: 0;
 }
 
-.auth .check {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.auth .check input {
-  width: 1rem;
-  height: 1rem;
-  padding: 0;
-}
-
-.banner form {
-  display: inline;
+@media (max-width: 720px) {
+  .steps,
+  .facts,
+  .entry {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
 }
